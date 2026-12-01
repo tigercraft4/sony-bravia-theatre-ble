@@ -263,3 +263,18 @@ Sufixos das chaves: `<k>A` = disponível (bool), `<k>C` = motivo de indisponibil
 | As duas tentativas falharam porque o **iPhone** enviou `Pairing Failed (0x08 Unspecified)` ~2 s depois e desligou (pedido do iOS não aceite / expirado) | CAPTURA s3 #845, #1494 (direção `Sent`) |
 
 Implicação: qualquer cliente que aceite Just Works (BlueZ no HA, macOS) deve conseguir criar o seu próprio bond, desde que esteja ao alcance do subwoofer. Por testar: limite de bonds guardados na barra.
+
+### 8.1 Emparelhamento bem-sucedido (CAPTURA sessão 4)
+
+| Passo | Direção | Frame |
+|---|---|---|
+| Pairing Request / Response (mesmos parâmetros que §8) | iPhone → barra / barra → iPhone | #2375, #2376 |
+| Pairing Public Key (P-256) | ambos | #2380, #2381 |
+| Pairing Confirm | barra → iPhone | #2382 |
+| Pairing Random | ambos | #2383, #2384 |
+| DHKey Check | ambos | #2385, #2392 |
+| `LE Enable Encryption` | iPhone | #2393 |
+| Identity Information (IRK) + Identity Address | ambos | #2396–#2399 |
+| Primeira trama Tandem (`GET_PROTOCOL_VERSION_INFO`) | iPhone → barra | #2542 |
+
+Fluxo LE Secure Connections Just Works standard, ~1,9 s do pedido à encriptação. Depois do emparelhamento, a app envia `EXEC Yj = 1` (enum; significado desconhecido, provavelmente "registo/configuração concluída") e `EXEC Ae = 1` (CAPTURA s4 #2942, #2946). **Não** acrescentar `Yj` ao cliente sem perceber o que faz.
