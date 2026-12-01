@@ -288,5 +288,6 @@ Fluxo LE Secure Connections Just Works standard, ~1,9 s do pedido à encriptaç�
 | `GET_PROTOCOL_VERSION_INFO` / `GET_VERSION_AND_ID_INFO` | ✅ v2 / firmware `001.077` |
 | `GET_STATES` (22 chaves) | ✅ 0,5 s, valores iguais aos da app |
 | `EXEC Va=11`, depois `Va=10` | ✅ resposta `08 01` + `NOTIFY Va` em cada passo; volume reposto |
-| Primeiro envio após ligar | ⚠️ 1 retransmissão (sem ACK em 2 s), depois OK. Por investigar |
+| Primeiro envio após ligar | ⚠️ numa execução, 1 retransmissão (sem ACK em 2 s), que recuperou. Na seguinte não houve nenhuma: ACK em ~90 ms, sessão inicial completa em ~0,6 s. Intermitente (provável perda no rádio); o reenvio automático resolve |
+| Bond do iPhone depois de emparelhar o Mac | ✅ a app continuou a controlar sem pedir novo emparelhamento → a barra guarda pelo menos 2 bonds |
 | Cliente sem `Yj`/`Ae` | o controlo funciona sem enviar `Yj`; as notificações chegaram sem enviar `Ae` |
