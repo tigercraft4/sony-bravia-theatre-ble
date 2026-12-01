@@ -279,7 +279,7 @@ KEYS = {
     "Aa": ("bool", 0, 1),     # power (CAPTURA: Aa=0 desliga, Aa=1 liga; funciona a partir do "off")
     "Va": ("int", 0, 30),     # volume absoluto (CAPTURA: 10..13; limite 30 por segurança de audição)
     "Vb": ("bool", 0, 1),     # mute
-    "Pa": ("enum", 0, 2),     # entrada (opções em PaB = 0,1,2; nomes por confirmar)
+    "Pa": ("enum", 0, 2),     # entrada: 0 = TV, 1 = Bluetooth, 2 = Audio In (opções em PaB)
     "Sa": ("bool", 0, 1),     # sound field on/off (hipótese: altera Pl "upmixer")
     "Sd": ("bool", 0, 1),     # voice mode / voice zoom (hipótese; liga Sk/Ska)
     "Se": ("bool", 0, 1),     # night mode (hipótese)

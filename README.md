@@ -78,7 +78,7 @@ NOTIFY_STATES_RESPONSE (00 00 01 04): 1 { 1: "Va", 2: { 1: 12 } }         ← vo
 | `Aa` | bool | power (power-on over BLE works from "off") |
 | `Va` | int | volume (absolute) |
 | `Vb` | bool | mute |
-| `Pa` | enum | input (`1` = Bluetooth; options in `PaB`) |
+| `Pa` | enum | input: `0` TV · `1` Bluetooth · `2` Audio In |
 | `Vd` | int | subwoofer level (−10 … +10) |
 | `Sa` / `Sd` / `Se` | bool | sound field / voice / night mode *(being confirmed)* |
 
@@ -156,7 +156,7 @@ Step-by-step guide: [`docs/CAPTURE_IPHONE.md`](docs/CAPTURE_IPHONE.md).
 ## 🧩 Open problems
 
 - **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). The phone is bonded through the official app; a second client (Mac, Home Assistant) needs its own bond, and how the bar accepts new bonds hasn't been figured out yet. Capturing a fresh pairing from the app is the next step.
-- Names of input values `0` and `2`; exact meaning of `Sa`/`Sd`/`Se`; maximum volume; rear speaker level (`Vf`?).
+- Exact meaning of `Sa`/`Sd`/`Se`; maximum volume; rear speaker level (`Vf`?).
 - Only tested on firmware `001.077`, protocol version 2.
 
 Contributions, captures from other BRAVIA Theatre models and corrections are very welcome. Please **strip addresses and identifiers** from captures before sharing them.
