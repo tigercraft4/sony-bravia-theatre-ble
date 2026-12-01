@@ -67,3 +67,18 @@ bluetooth_proxy:
 | Standby | Por confirmar se a barra continua a anunciar e a aceitar GATT em standby (depende de `system_setting.bt_standby`/`nw_bt_standby`). Ver passo 9 da captura. |
 | HDMI-CEC | Se a barra estiver em eARC com uma TV integrada no HA, power, volume e mute já podem vir pela TV (CEC). O BLE acrescenta modo de som, night, voice, sub e traseiras, e estado sem depender da TV. |
 | Versões de firmware | O protocolo tem versão (`GET_PROTOCOL_VERSION_INFO`); guardar a resposta e avisar se mudar. |
+
+## Teste real no Home Assistant (HA 2026.11.3, HAOS em VM sem adaptador Bluetooth local)
+
+| Teste | Resultado |
+|---|---|
+| Descoberta | ✅ Pelo HA/proxy ESPHome o advertising chega em **dois pacotes com endereços RPA diferentes**: o cabeçalho Sony `04 00 02 03 44… 43…` (sem device-id) e o scan response `b0 29 00 00 cb <device-id> 00 00 03` (com o nome `LE_BRAVIA The`). O macOS junta-os; o HA não. `parse_adv()` aceita agora o bloco `b0` isolado e o manifest tem um matcher para ele (`manufacturer_data_start: [176, 41]`). |
+| Config flow | ✅ `unique_id` = device-id (estável); entrada criada pela descoberta Bluetooth |
+| Ligação + emparelhamento através de um proxy ESPHome (ESP32-C3, `bluetooth_proxy: active: true`, IO capability none) | ✅ Na primeira ligação: leitura encriptada de `c91`, sequência inicial, `GET_STATES` e estado das entidades certos (volume, entrada, firmware `001.077`) |
+| Reconexão pelo mesmo proxy | ❌ Com RSSI −86 dBm, o ESP32 dá `ESP_GATTC_OPEN_EVT status=133` (a barra não responde ao pedido de ligação em 20 s), repetido durante mais de 10 min. Provável causa: alcance. O proxy tem de ficar perto do **subwoofer** (é lá que está o rádio). |
+
+Notas de implementação:
+- A ligação é mantida por uma tarefa em segundo plano com backoff (5→120 s). O setup não espera pelo BLE: as entidades começam indisponíveis e passam a disponíveis quando a sessão abre.
+- O proxy ESPHome não eleva a segurança sozinho como o BlueZ/CoreBluetooth. Por isso `SonyBar` faz `client.pair()` quando a leitura de `c91` falha, e repete a leitura.
+- Com callback `on_message`, as `NOTIFY_STATES` já não se acumulam na fila de respostas (numa ligação longa cresciam sem limite).
+- `VOLUME_MAX` = 30 (o limite de segurança do cliente), até se confirmar o máximo real.

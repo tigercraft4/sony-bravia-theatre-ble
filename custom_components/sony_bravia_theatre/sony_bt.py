@@ -457,12 +457,30 @@ class SonyBar:
                 log.warning("DETERMINE_MTU sem notificação 0x01 em 3 s (a app aborta aqui)")
             await self._client.stop_notify(CHR_DETERMINE_MTU)
 
-        v = await self._client.read_gatt_char(CHR_WRITABLE_VALUE_LENGTH)
+        v = await self._read_encrypted(CHR_WRITABLE_VALUE_LENGTH)
         self.chunk = struct.unpack(">H", bytes(v[:2]))[0] or DEFAULT_CHUNK
         log.info("WRITABLE_VALUE_LENGTH = %d", self.chunk)
 
         await self._client.start_notify(CHR_TANDEM_FROM_ACC, self._on_tandem_notify)
         self.timings["handshake"] = time.monotonic() - t1
+
+    async def _read_encrypted(self, uuid: str) -> bytearray:
+        """Lê uma característica que exige link encriptado (c91).
+
+        BlueZ e CoreBluetooth costumam elevar a segurança sozinhos ao receber
+        `Insufficient Encryption`. O proxy ESPHome não: devolve o erro. Nesse caso
+        pede-se o emparelhamento (LE Secure Connections Just Works, ver PROTOCOL.md §8)
+        e repete-se a leitura.
+        """
+        try:
+            return await self._client.read_gatt_char(uuid)
+        except Exception as err:  # noqa: BLE001 — o tipo depende do backend (BlueZ/ESPHome/macOS)
+            log.info("leitura encriptada falhou (%s); a pedir emparelhamento", err)
+        t = time.monotonic()
+        paired = await self._client.pair()
+        self.timings["pair"] = time.monotonic() - t
+        log.info("pair() -> %s em %.1f s", paired, self.timings["pair"])
+        return await self._client.read_gatt_char(uuid)
 
     async def disconnect(self) -> None:
         if self._client:
@@ -477,7 +495,7 @@ class SonyBar:
     def _on_tandem_notify(self, _c, data: bytearray) -> None:
         log.debug("RX chunk %s", bytes(data).hex(" "))
         for fr in self._deframer.feed(bytes(data)):
-            asyncio.get_event_loop().create_task(self._handle_frame(fr))
+            asyncio.get_running_loop().create_task(self._handle_frame(fr))
 
     async def _handle_frame(self, fr: Frame) -> None:
         log.debug("RX frame %s seq=%d %s", fr.type_name, fr.seq, fr.payload.hex(" "))
@@ -499,7 +517,10 @@ class SonyBar:
         if msg is None:
             log.info("trama não-SSH: %s", fr)
             return
-        await self.messages.put(msg)
+        # Numa ligação longa (HA) as NOTIFY_STATES chegam sem fim; se houver callback,
+        # não se acumulam na fila (que só serve para respostas a pedidos).
+        if self.on_message is None or msg.msg_type != MsgType.NOTIFY_STATES_RESPONSE:
+            await self.messages.put(msg)
         if self.on_message:
             r = self.on_message(msg)
             if asyncio.iscoroutine(r):
@@ -580,6 +601,16 @@ class SonyBar:
 # Advertising  (APK: Z6/C2882f.java)
 # ---------------------------------------------------------------------------
 def parse_adv(mfr: bytes) -> Optional[dict]:
+    """Manufacturer data Sony (0x012D) -> dict.
+
+    O macOS junta ADV + SCAN_RSP num só bloco (`04 00 02 03 · … · b0 …`). Através do
+    Home Assistant / proxy ESPHome os dois pacotes chegam separados, e com endereços
+    (RPA) diferentes: o cabeçalho `04 00 02 03 44… 43…` num, e o bloco basic info
+    (`b0 29 00 00 cb <device-id> …`) sozinho noutro, junto com o nome `LE_BRAVIA The…`.
+    Os dois formatos são aceites.
+    """
+    if len(mfr) == 12 and mfr[0] == 0xB0:      # bloco basic info isolado (scan response)
+        mfr = b"\x04\x00\x02\x01" + mfr
     if len(mfr) < 4 or mfr[:3] != b"\x04\x00\x02":
         return None
     n, i, blocks = mfr[3], 4, []
@@ -638,6 +669,14 @@ def selftest() -> int:
     r = bool(adv and adv["tandem_ssh_over_ble"])
     ok &= r
     print(f"{'OK ' if r else 'ERR'} advertising scan passivo: {adv}")
+    # via HA/proxy ESPHome: o bloco basic info chega sozinho (scan response, outro endereço)
+    adv = parse_adv(bytes.fromhex("b0290000cb12345678000003"))
+    r = bool(adv and adv["device_id"] == "12345678" and adv["tandem_ssh_over_ble"])
+    ok &= r
+    print(f"{'OK ' if r else 'ERR'} advertising separado (HA/ESPHome): {adv}")
+    r = parse_adv(bytes.fromhex("0400020344037f00014301010000")).get("device_id") is None
+    ok &= r
+    print(f"{'OK ' if r else 'ERR'} cabeçalho sem basic info não tem device_id")
     return 0 if ok else 1
 
 
