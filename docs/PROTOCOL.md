@@ -278,3 +278,15 @@ Implicação: qualquer cliente que aceite Just Works (BlueZ no HA, macOS) deve c
 | Primeira trama Tandem (`GET_PROTOCOL_VERSION_INFO`) | iPhone → barra | #2542 |
 
 Fluxo LE Secure Connections Just Works standard, ~1,9 s do pedido à encriptação. Depois do emparelhamento, a app envia `EXEC Yj = 1` (enum; significado desconhecido, provavelmente "registo/configuração concluída") e `EXEC Ae = 1` (CAPTURA s4 #2942, #2946). **Não** acrescentar `Yj` ao cliente sem perceber o que faz.
+
+## 9. Prova de conceito a partir de um segundo cliente (TESTE, Mac/CoreBluetooth, 2026-12-01)
+
+| Teste | Resultado |
+|---|---|
+| Emparelhamento do Mac (Just Works, iniciado pelo read encriptado de `c91`) | ✅ `c91 = 0x0014` (chunk de 20 bytes), 4,4 s incluindo o emparelhamento |
+| Ligação + handshake | ✅ 3,7–5,5 s (inclui scan por device-id) + 0,2 s |
+| `GET_PROTOCOL_VERSION_INFO` / `GET_VERSION_AND_ID_INFO` | ✅ v2 / firmware `001.077` |
+| `GET_STATES` (22 chaves) | ✅ 0,5 s, valores iguais aos da app |
+| `EXEC Va=11`, depois `Va=10` | ✅ resposta `08 01` + `NOTIFY Va` em cada passo; volume reposto |
+| Primeiro envio após ligar | ⚠️ 1 retransmissão (sem ACK em 2 s), depois OK. Por investigar |
+| Cliente sem `Yj`/`Ae` | o controlo funciona sem enviar `Yj`; as notificações chegaram sem enviar `Ae` |

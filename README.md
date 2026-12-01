@@ -29,7 +29,7 @@ Sony's soundbars are controlled from the phone with the **Sony | BRAVIA Connect*
 | Power · volume · mute · input | ✅ decoded |
 | Sound field · voice mode · night mode · subwoofer & rear levels | ✅ decoded |
 | Unsolicited state notifications (e.g. remote control volume) | ✅ confirmed |
-| Controlling the bar from a client other than the phone | ⛔ **blocked on BLE bonding** (see [Open problems](#-open-problems)) |
+| Controlling the bar from a client other than the phone | ✅ **works**: Mac bonded with Just Works, read state, set volume, got notifications |
 | Home Assistant integration | 🧪 skeleton (discovery, config flow, `media_player`) |
 
 ## 🧭 How it works
@@ -107,7 +107,7 @@ The bar uses a **rotating random BLE address**, so the library finds it by the s
 .venv/bin/python sony_bt.py -v handshake <device_id>   # GATT reads only, no commands
 ```
 
-Library usage (once the client is bonded):
+Library usage (the first encrypted read triggers a Just Works pairing; accept it if your OS asks):
 
 ```python
 import asyncio
@@ -160,7 +160,7 @@ Step-by-step guide: [`docs/CAPTURE_IPHONE.md`](docs/CAPTURE_IPHONE.md).
 
 ## 🧩 Open problems
 
-- **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). A capture of a fresh pairing shows the bar answers as **NoInputNoOutput with LE Secure Connections ("Just Works")**, with no button or PIN on the bar side. The app's "move closer" step is only a phone-side RSSI check. A second client (BlueZ / Home Assistant) should therefore be able to bond on its own; this is the next thing to test.
+- **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). A capture of a fresh pairing shows the bar answers as **NoInputNoOutput with LE Secure Connections ("Just Works")**, with no button or PIN on the bar side. The app's "move closer" step is only a phone-side RSSI check. A second client bonds on its own: verified from a Mac (CoreBluetooth). Still to verify: bonding through Home Assistant / an ESPHome proxy, and how many bonds the bar keeps.
 - Maximum volume; whether the voice level (`Sk`) is writable.
 - Only tested on firmware `001.077`, protocol version 2.
 
@@ -172,7 +172,8 @@ Contributions, captures from other BRAVIA Theatre models and corrections are ver
 sony_bt.py                         library + CLI (framing, seq/ACK, protobuf, BLE client)
 tools/decode_capture.py            .pklg / btsnoop → readable Tandem/SSH messages
 tools/pb.py                        schema-less protobuf dumper
-tools/scan.py, tools/diag_read.py  passive scan, read-only GATT diagnostics
+tools/scan.py, tools/diag_read.py  passive scan, read-only GATT diagnostics (also triggers pairing)
+tools/poc_test.py                  end-to-end test: initial sequence, get_states, volume +1/-1
 tests/exec_vectors.txt             real EXEC_COMMAND payloads used by the selftest
 custom_components/                 Home Assistant integration skeleton
 docs/                              protocol spec, capture guide, HA design (PT)
