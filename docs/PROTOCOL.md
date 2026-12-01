@@ -250,3 +250,16 @@ Sufixos das chaves: `<k>A` = disponível (bool), `<k>C` = motivo de indisponibil
 ### 7.4 Ainda por confirmar
 - Volume máximo; se o nível da voz (`Sk`) aceita EXEC.
 - **Bonding:** a sessão Tandem exige link encriptado (§5.5). Um cliente novo (Mac, HA) precisa do seu próprio bond; o iPhone já está emparelhado.
+
+## 8. Emparelhamento BLE (CAPTURA sessão 3, iPhone a emparelhar de raiz)
+
+| Afirmação | Origem |
+|---|---|
+| A app primeiro faz uma verificação de proximidade **por RSSI**, do lado do telemóvel ("Move closer to the subwoofer"; `_checkProximity`, `rssi`, `rssiCheckCount`). Não usa o microfone. O rádio BLE está no subwoofer | DART:strings + instrução no ecrã |
+| O pedido de emparelhamento é desencadeado por um `ATT Read` → `Error: Insufficient Encryption` (handle `0x0018`) | CAPTURA s3 #836–#838 |
+| iPhone → `Pairing Request`: IO = Keyboard+Display, AuthReq = Bonding + MITM + Secure Connections + CT2, chaves LTK+IRK+LinkKey | CAPTURA s3 #839 |
+| Barra → `Pairing Response`: **IO = NoInputNoOutput**, AuthReq = Bonding + **Secure Connections**, sem MITM, distribui só a **IRK** | CAPTURA s3 #841 |
+| ⇒ **LE Secure Connections "Just Works"**: não pede PIN nem botão do lado da barra. A barra aceitou o pedido sem nenhum comando prévio da app | dedução do #841 |
+| As duas tentativas falharam porque o **iPhone** enviou `Pairing Failed (0x08 Unspecified)` ~2 s depois e desligou (pedido do iOS não aceite / expirado) | CAPTURA s3 #845, #1494 (direção `Sent`) |
+
+Implicação: qualquer cliente que aceite Just Works (BlueZ no HA, macOS) deve conseguir criar o seu próprio bond, desde que esteja ao alcance do subwoofer. Por testar: limite de bonds guardados na barra.

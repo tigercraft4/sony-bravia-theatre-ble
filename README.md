@@ -160,7 +160,7 @@ Step-by-step guide: [`docs/CAPTURE_IPHONE.md`](docs/CAPTURE_IPHONE.md).
 
 ## 🧩 Open problems
 
-- **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). The phone is bonded through the official app; a second client (Mac, Home Assistant) needs its own bond, and how the bar accepts new bonds hasn't been figured out yet. Capturing a fresh pairing from the app is the next step.
+- **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). A capture of a fresh pairing shows the bar answers as **NoInputNoOutput with LE Secure Connections ("Just Works")**, with no button or PIN on the bar side. The app's "move closer" step is only a phone-side RSSI check. A second client (BlueZ / Home Assistant) should therefore be able to bond on its own; this is the next thing to test.
 - Maximum volume; whether the voice level (`Sk`) is writable.
 - Only tested on firmware `001.077`, protocol version 2.
 
