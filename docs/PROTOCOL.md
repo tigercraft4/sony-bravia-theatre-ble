@@ -238,14 +238,15 @@ Sufixos das chaves: `<k>A` = disponível (bool), `<k>C` = motivo de indisponibil
 | `Va` | int | 10–13 | **Volume absoluto** (a app faz +1/−1 enviando o valor absoluto) | confirmado | #2301–#2504 |
 | `Vb` | bool | 1, 0 | **Mute** | confirmado | #2538, #2582 |
 | `Pa` | enum | 1, 2, 0 (opções `PaB`=0,1,2) | **Entrada**: `0` = TV, `1` = Bluetooth, `2` = Audio In (ordem TV→BT→Audio In→TV confirmada pelo utilizador; 1 ativa os estados BT `Bb`/`Bp0a`) | confirmado | #2633, #2832, #2925 |
-| `Se` | bool | 1, 0 | night mode? (estava off, ligou e desligou) | hipótese | #2974, #2997 |
-| `Sd` | bool | 0, 1 | voice mode / voice zoom? (desliga `Sk`=3 e `Ska`) | hipótese | #3061, #3087, #4124, #4163 |
-| `Sa` | bool | 0, 1 | sound field on/off? (altera `Pl`, provavelmente o upmixer) | hipótese | #3144, #3191, #4071, #4105 |
-| `Vd` | int | −10…10 | **Nível do subwoofer** | provável | #3247–#4043 |
+| `Se` | bool | 1, 0 | **Night mode** | confirmado (sessão 2: 2 toques) | s1 #2974, #2997 |
+| `Sd` | bool | 0, 1 | **Voice mode** (ligado ativa `Sk` = nível da voz, limites `Skb` −6…+6) | confirmado (sessão 2: 4 toques) | s1 #3061, #3087 |
+| `Sa` | bool | 0, 1 | **Sound field** on/off (altera `Pl`, o upmixer) | confirmado (sessão 2: 6 toques) | s1 #3144, #3191 |
+| `Vf` | int | −10…10 | **Nível das traseiras** | confirmado (sessão 2: 9→−10→10) | s2 #2339–#3752 |
+| `Vd` | int | −10…10 | **Nível do subwoofer** | confirmado | #3247–#4043 |
 | `Ae` | bool | 1 | enviado pela app depois do GET_STATES inicial | — | #898 |
 
-Estado sem comando nesta sessão: `Vf` int = 9 (`VfA` true) → candidato a nível das traseiras. `Yl` = nome ("BRAVIA Theatre System 6"). `Po` = taxa de amostragem (48000). `Pj`/`Pl` = formato/upmixer.
+`Yl` = nome ("BRAVIA Theatre System 6"). `Po` = taxa de amostragem (48000). `Pj`/`Pl` = formato/upmixer.
 
 ### 7.4 Ainda por confirmar
-- Significado de `Sa`/`Sd`/`Se`; `Vf` = traseiras?; volume máximo.
+- Volume máximo; se o nível da voz (`Sk`) aceita EXEC.
 - **Bonding:** a sessão Tandem exige link encriptado (§5.5). Um cliente novo (Mac, HA) precisa do seu próprio bond; o iPhone já está emparelhado.

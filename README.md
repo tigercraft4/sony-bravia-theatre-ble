@@ -26,8 +26,8 @@ Sony's soundbars are controlled from the phone with the **Sony | BRAVIA Connect*
 | BLE transport, GATT services & characteristics | ✅ confirmed (static analysis + live device) |
 | Tandem framing, checksum, seq/ACK | ✅ confirmed (encoder matches the app byte for byte) |
 | Application layer (protobuf states & commands) | ✅ confirmed from a real capture |
-| Power · volume · mute · input · subwoofer level | ✅ decoded |
-| Sound field · voice · night mode | 🟡 decoded, exact meaning being confirmed |
+| Power · volume · mute · input | ✅ decoded |
+| Sound field · voice mode · night mode · subwoofer & rear levels | ✅ decoded |
 | Unsolicited state notifications (e.g. remote control volume) | ✅ confirmed |
 | Controlling the bar from a client other than the phone | ⛔ **blocked on BLE bonding** (see [Open problems](#-open-problems)) |
 | Home Assistant integration | 🧪 skeleton (discovery, config flow, `media_player`) |
@@ -80,7 +80,10 @@ NOTIFY_STATES_RESPONSE (00 00 01 04): 1 { 1: "Va", 2: { 1: 12 } }         ← vo
 | `Vb` | bool | mute |
 | `Pa` | enum | input: `0` TV · `1` Bluetooth · `2` Audio In |
 | `Vd` | int | subwoofer level (−10 … +10) |
-| `Sa` / `Sd` / `Se` | bool | sound field / voice / night mode *(being confirmed)* |
+| `Vf` | int | rear speakers level (−10 … +10) |
+| `Sa` | bool | sound field |
+| `Sd` | bool | voice mode (enables voice level `Sk`, −6 … +6) |
+| `Se` | bool | night mode |
 
 The full specification, with the source of every line (APK class, capture frame or live test), is in **[`docs/PROTOCOL.md`](docs/PROTOCOL.md)** (in Portuguese).
 
@@ -129,7 +132,9 @@ asyncio.run(main())
 - **Bluetooth discovery** (Sony company ID `0x012D` + service `0xFD82`, and the "Tandem over BLE" capability bit in the advertising)
 - **Persistent GATT connection** through `bleak-retry-connector`, so it works with the local adapter or an **ESPHome Bluetooth proxy**
 - **Push state** from `NOTIFY_STATES` (no polling)
-- **`media_player`** with power, volume (set/step), mute and source
+- **`media_player`** with power, volume (set/step), mute and source (TV / Bluetooth / Audio In)
+- **`switch`** entities for sound field, voice mode and night mode
+- **`number`** sliders for subwoofer and rear levels
 
 See [`docs/HA_INTEGRATION.md`](docs/HA_INTEGRATION.md) for the architecture, an ESPHome proxy config and the limitations.
 
@@ -156,7 +161,7 @@ Step-by-step guide: [`docs/CAPTURE_IPHONE.md`](docs/CAPTURE_IPHONE.md).
 ## 🧩 Open problems
 
 - **Bonding.** The control session requires an encrypted link (`Insufficient Encryption` on `c91`). The phone is bonded through the official app; a second client (Mac, Home Assistant) needs its own bond, and how the bar accepts new bonds hasn't been figured out yet. Capturing a fresh pairing from the app is the next step.
-- Exact meaning of `Sa`/`Sd`/`Se`; maximum volume; rear speaker level (`Vf`?).
+- Maximum volume; whether the voice level (`Sk`) is writable.
 - Only tested on firmware `001.077`, protocol version 2.
 
 Contributions, captures from other BRAVIA Theatre models and corrections are very welcome. Please **strip addresses and identifiers** from captures before sharing them.

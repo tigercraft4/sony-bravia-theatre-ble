@@ -280,10 +280,11 @@ KEYS = {
     "Va": ("int", 0, 30),     # volume absoluto (CAPTURA: 10..13; limite 30 por segurança de audição)
     "Vb": ("bool", 0, 1),     # mute
     "Pa": ("enum", 0, 2),     # entrada: 0 = TV, 1 = Bluetooth, 2 = Audio In (opções em PaB)
-    "Sa": ("bool", 0, 1),     # sound field on/off (hipótese: altera Pl "upmixer")
-    "Sd": ("bool", 0, 1),     # voice mode / voice zoom (hipótese; liga Sk/Ska)
-    "Se": ("bool", 0, 1),     # night mode (hipótese)
+    "Sa": ("bool", 0, 1),     # sound field on/off (CAPTURA sessão 2: 6 toques)
+    "Sd": ("bool", 0, 1),     # voice mode (CAPTURA sessão 2: 4 toques; ativa Sk = nível da voz)
+    "Se": ("bool", 0, 1),     # night mode (CAPTURA sessão 2: 2 toques)
     "Vd": ("int", -10, 10),   # nível do subwoofer (CAPTURA: -10..10)
+    "Vf": ("int", -10, 10),   # nível das traseiras (CAPTURA sessão 2: -10..10)
     "Ae": ("bool", 1, 1),     # enviado pela app logo após o GET_STATES inicial (registo de notificações?)
 }
 

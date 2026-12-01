@@ -14,7 +14,7 @@ from .const import DOMAIN
 from .sony_bt import INITIAL_KEYS, MsgType, SonyBar, SshMessage, parse_states
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.MEDIA_PLAYER]
+PLATFORMS = [Platform.MEDIA_PLAYER, Platform.SWITCH, Platform.NUMBER]
 
 
 class BarConnection:
