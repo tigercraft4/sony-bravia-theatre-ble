@@ -1,0 +1,14 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {"description": "Set up {name}? The first connection pairs Home Assistant with the soundbar (Just Works, no PIN)."},
+      "user": {"data": {"device_id": "Soundbar"}}
+    },
+    "abort": {
+      "already_configured": "This soundbar is already configured.",
+      "no_devices_found": "No BRAVIA Theatre soundbar in range of a connectable Bluetooth adapter or proxy.",
+      "not_supported": "This advertisement does not carry the soundbar ID."
+    }
+  }
+}
