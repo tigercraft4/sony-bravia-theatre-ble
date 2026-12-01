@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+# capturas e logs contêm endereços/identificadores: nunca publicar
+captures/
+*.pklg
+*.btsnoop
+btsnoop_hci.log
+*.log
+# binários/descompilados da app
+*.apk
+*.xapk
+apk/
+work/
